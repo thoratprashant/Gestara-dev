@@ -4263,22 +4263,29 @@ describe('PatientDashboard timeline', () => {
 
   it('updates the pre-eclampsia status from selected risk factors', () => {
     const dashboard = new PatientDashboard();
-    const moderateFactor = dashboard.moderateRiskFactors[0];
+    const firstModerateFactor = dashboard.moderateRiskFactors[0];
+    const secondModerateFactor = dashboard.moderateRiskFactors[1];
     const highFactor = dashboard.highRiskFactors[0];
 
     expect(dashboard.preEclampsiaRiskStatus()).toBe('update');
 
-    dashboard.updateRiskFactorSelection(moderateFactor, true);
-    expect(dashboard.preEclampsiaRiskStatus()).toBe('moderate');
+    dashboard.updateRiskFactorSelection(firstModerateFactor, true);
+    expect(dashboard.preEclampsiaRiskStatus()).toBe('low');
+
+    dashboard.updateRiskFactorSelection(secondModerateFactor, true);
+    expect(dashboard.preEclampsiaRiskStatus()).toBe('high');
+
+    dashboard.updateRiskFactorSelection(secondModerateFactor, false);
+    expect(dashboard.preEclampsiaRiskStatus()).toBe('low');
 
     dashboard.updateRiskFactorSelection(highFactor, true);
     expect(dashboard.preEclampsiaRiskStatus()).toBe('high');
 
     dashboard.updateRiskFactorSelection(highFactor, false);
-    expect(dashboard.preEclampsiaRiskStatus()).toBe('moderate');
+    expect(dashboard.preEclampsiaRiskStatus()).toBe('low');
 
-    dashboard.updateRiskFactorSelection(moderateFactor, false);
-    expect(dashboard.preEclampsiaRiskStatus()).toBe('update');
+    dashboard.updateRiskFactorSelection(firstModerateFactor, false);
+    expect(dashboard.preEclampsiaRiskStatus()).toBe('low');
 
     dashboard.saveRiskAssessment();
     expect(dashboard.preEclampsiaRiskStatus()).toBe('low');

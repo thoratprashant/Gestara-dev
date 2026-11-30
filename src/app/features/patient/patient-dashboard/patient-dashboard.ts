@@ -2410,18 +2410,7 @@ export class PatientDashboard implements AfterViewInit, OnDestroy {
     this.selectedModerateRiskFactorCount.set(
       this.selectedRiskFactorCount(this.moderateRiskFactors),
     );
-
-    if (this.highRiskFactors.some((riskFactor) => riskFactor.selected)) {
-      this.preEclampsiaRiskStatus.set('high');
-      return;
-    }
-
-    if (this.moderateRiskFactors.some((riskFactor) => riskFactor.selected)) {
-      this.preEclampsiaRiskStatus.set('moderate');
-      return;
-    }
-
-    this.preEclampsiaRiskStatus.set('update');
+    this.updatePreEclampsiaRiskStatus();
   }
 
   selectedRiskFactorCount(factors: readonly PreEclampsiaRiskFactor[]): number {
@@ -2429,15 +2418,15 @@ export class PatientDashboard implements AfterViewInit, OnDestroy {
   }
 
   saveRiskAssessment(): void {
-    const hasSelectedFactor = [...this.highRiskFactors, ...this.moderateRiskFactors].some(
-      (factor) => factor.selected,
-    );
-
-    if (!hasSelectedFactor) {
-      this.preEclampsiaRiskStatus.set('low');
-    }
-
+    this.updatePreEclampsiaRiskStatus();
     this.hideRiskAssessment();
+  }
+
+  private updatePreEclampsiaRiskStatus(): void {
+    const isHighRisk =
+      this.selectedHighRiskFactorCount() >= 1 || this.selectedModerateRiskFactorCount() >= 2;
+
+    this.preEclampsiaRiskStatus.set(isHighRisk ? 'high' : 'low');
   }
 
   scheduleRiskAssessmentHide(): void {
